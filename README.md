@@ -1,0 +1,98 @@
+# CSV Tracking for ONLYOFFICE
+
+CSV Tracking refreshes an online CSV in ONLYOFFICE Spreadsheet Editor. It matches rows by a stable identifier so annotations stay with the right record. It can extend formulas to new rows and refresh pivot tables built on the imported data.
+
+## Install
+
+CSV Tracking targets ONLYOFFICE Docs 9.1 or later. Install the `onlyoffice-esup-csv-tracking.plugin` archive through the plugin manager. To deploy it privately on the web, serve the contents of `plugin/` over HTTPS and register the URL of its `config.json` in the editor configuration.
+
+The interface defaults to English and supports French when the editor uses a French locale.
+
+## Connect a CSV
+
+- Paste the export URL and token, then select **Analyze CSV**. Check the delimiter and preview, choose the key column and column types, then select **Save and import**.
+- Add annotations and formulas to the right of the imported columns. Each data row needs a unique, stable key. The key stays text so leading zeroes survive.
+- Share the workbook to share the source settings. Each reader supplies their own token. The optional **Remember** setting stores it only in that browser.
+
+The source must return UTF-8 `text/csv` and accept the token in the `Authorization: Bearer` header. The URL must use HTTPS and may not include credentials, query parameters, or a fragment.
+
+CSV Tracking imports records into a worksheet named `CSV_Tracking`. Keep that name in ONLYOFFICE Docs 9.1 if you want pivot tables to expand as rows are added.
+
+## Make your web application compatible
+
+Expose a direct HTTPS endpoint that returns the records the current user is allowed to see. Authenticate the request with `Authorization: Bearer <token>` and return `401 Unauthorized` for a missing or invalid token. The plugin sends a `GET` without cookies and refuses redirects. The export URL must not contain credentials, a query string, or a fragment.
+
+Return `200 OK` with `Content-Type: text/csv; charset=utf-8`. Include a header row with unique, nonempty column names and the same number of fields in every data row. Use a comma, semicolon, or tab as the delimiter. Quote fields containing a delimiter, a line break, or a quote. Inside a quoted field, write a literal double quote as two double quotes.
+
+Include a key such as `record_id` that is unique within the export, nonempty, and stable across refreshes. The order of rows may change. The plugin keeps the key as text, so `0001` stays distinct from `1`. Keep configured column names stable. The plugin matches columns by header, even if they arrive in a different order.
+
+The plugin rejects headers and text cells that start with `=`, `+`, `-`, or `@` after leading whitespace or control characters. CSV quoting alone does not make these values safe. Prefix such text with an apostrophe or encode it as safe display text before serializing it. For columns imported as numbers, use plain decimal values without currency symbols or thousands separators.
+
+### Same-origin deployment
+
+A simple web deployment serves the editor, the plugin panel, and the CSV export through the same HTTPS origin. For example, a reverse proxy can serve them at different paths on `https://office.example.org`. Register the plugin from `https://office.example.org/plugins/csv-tracking/config.json` and use an export URL such as `https://office.example.org/exports/records.csv`. The plugin can fetch the CSV without any CORS configuration in this setup.
+
+### Example request and response
+
+Replace the example host and set `CSV_TRACKING_TOKEN` to a test token before running this command.
+
+```sh
+curl --include --fail-with-body \
+  --header "Authorization: Bearer ${CSV_TRACKING_TOKEN}" \
+  'https://office.example.org/exports/records.csv'
+```
+
+A successful response has these headers and a CSV body.
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/csv; charset=utf-8
+Cache-Control: no-store
+```
+
+```csv
+record_id,project,description,hours
+0001,North,"Review, phase 1",12.5
+0002,West,"Approved by ""Operations""",8
+0003,South,Preparation,3.75
+```
+
+In CSV Tracking, enter the export URL and token, select **Analyze CSV**, then choose **Comma**, `record_id` as the key, and **Number** for `hours`. Select **Keep data for rows missing from the next CSV** if the endpoint only returns recent or incremental records. Clear it for a full snapshot if rows absent from the source should have their imported values cleared. The key and any workbook annotations stay in place.
+
+### CORS for cross-origin deployments
+
+If the plugin panel and the export use different schemes, hostnames, or ports, the export server must allow the panel's actual origin. The editor and the application can share an origin while a plugin loaded from another host still makes a cross-origin request. For a catalogue installation, check the CSV request's `Origin` header in the browser's network inspector before setting an allowlist.
+
+The export route must allow an unauthenticated `OPTIONS` preflight for the approved origin. For example, return `204 No Content` with these headers, substituting the actual panel origin for `<panel-origin>`.
+
+```http
+Access-Control-Allow-Origin: <panel-origin>
+Access-Control-Allow-Methods: GET
+Access-Control-Allow-Headers: Authorization
+Vary: Origin
+```
+
+Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses too, including `401`, so the plugin can report an expired or invalid token. Include `Vary: Origin` on those responses when the allowed origin is selected dynamically.
+
+## Develop and test
+
+This plugin is maintained with assistance from a large language model (LLM).
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm run package
+```
+
+The unit tests cover CSV parsing and workbook refresh logic. The Playwright tests exercise the panel in Chromium with a simulated ONLYOFFICE bridge and fake CSVs. The packaged plugin contains only the contents of `plugin/`.
+
+Before submitting a release, smoke-test the packaged plugin in ONLYOFFICE Spreadsheet Editor. Verify English and French, the light and dark themes, the panel close action, and a refresh in an existing workbook. Use a disposable workbook and fake CSV data when preparing catalogue screenshots.
+
+## Publish
+
+Submit the contents of `plugin/` to the [ONLYOFFICE Plugin Marketplace](https://api.onlyoffice.com/docs/plugins/development-workflow/publishing/submit-to-marketplace/) from a fork of `ONLYOFFICE/onlyoffice.github.io`. Keep the folder name and the entry in `store/config.json` consistent. Update `plugin/CHANGELOG.md` and the manifest version for each release. Before submitting, install from the fork’s test catalogue and verify a CSV refresh with sample data. The catalogue installation and a privately hosted installation may load the panel from different origins.
+
+## License
+
+CSV Tracking is maintained by the [ESUP-Portail consortium](https://www.esup-portail.org/) and licensed under [AGPL-3.0-only](LICENSE).

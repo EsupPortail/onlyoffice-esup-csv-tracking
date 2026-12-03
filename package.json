@@ -1,0 +1,15 @@
+{
+  "name": "onlyoffice-esup-csv-tracking",
+  "version": "1.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test test/*.test.cjs",
+    "test:browser": "playwright test",
+    "package": "cd plugin && zip -qr -FS ../onlyoffice-esup-csv-tracking.plugin ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
