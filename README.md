@@ -122,6 +122,17 @@ Before submitting a release, smoke-test the packaged plugin in ONLYOFFICE Spread
 
 Submit the contents of `plugin/` to the [ONLYOFFICE Plugin Marketplace](https://api.onlyoffice.com/docs/plugins/development-workflow/publishing/submit-to-marketplace/) from a fork of `ONLYOFFICE/onlyoffice.github.io`. Keep the folder name and the entry in `store/config.json` consistent. Update `plugin/CHANGELOG.md` and the manifest version for each release. Before submitting, install from the fork’s test catalogue and verify a CSV refresh with sample data. The catalogue installation and a privately hosted installation may load the panel from different origins.
 
+Check out your publication branch in the Marketplace fork, then run these commands from this repository:
+
+```sh
+./scripts/sync-marketplace.sh --dry-run
+./scripts/sync-marketplace.sh
+git -C /opt/onlyoffice.github.io status --short -- sdkjs-plugins/content/esup-csv-tracking
+git -C /opt/onlyoffice.github.io diff -- sdkjs-plugins/content/esup-csv-tracking
+```
+
+The script uses `rsync` to copy the contents of `plugin/` into the existing `sdkjs-plugins/content/esup-csv-tracking/` directory. Set `MARKETPLACE_REPO` to use a different local checkout. The dry run lists proposed changes. Remove obsolete files in the fork when a release deletes them, then review, commit, and push the changes from the fork.
+
 ## License
 
 CSV Tracking is maintained by the [ESUP-Portail consortium](https://www.esup-portail.org/) and licensed under [AGPL-3.0-only](LICENSE).
