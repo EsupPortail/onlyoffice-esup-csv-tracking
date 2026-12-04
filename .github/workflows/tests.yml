@@ -29,3 +29,34 @@ jobs:
           name: playwright-results
           path: test-results/
           if-no-files-found: ignore
+
+  onlyoffice-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_FILE: test/e2e/compose.yml
+      COMPOSE_PROJECT_NAME: csv-tracking-e2e
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: docker compose up -d --wait --wait-timeout 240
+      - run: npm run test:e2e
+      - if: failure()
+        run: docker compose logs --no-color > onlyoffice-e2e.log
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: onlyoffice-e2e-results
+          path: |
+            test-results-onlyoffice/
+            onlyoffice-e2e.log
+          if-no-files-found: ignore
+      - if: always()
+        run: docker compose down --volumes

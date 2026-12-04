@@ -3,3 +3,4 @@ playwright-report/
 test-results/
 *.plugin
 .idea/
+test-results-onlyoffice/

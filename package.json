@@ -7,7 +7,9 @@
     "test": "npm run test:unit && npm run test:browser",
     "test:unit": "node --test test/*.test.cjs",
     "test:browser": "playwright test",
-    "package": "cd plugin && zip -qr -FS ../onlyoffice-esup-csv-tracking.plugin ."
+    "package": "cd plugin && zip -qr -FS ../onlyoffice-esup-csv-tracking.plugin .",
+    "test:e2e": "playwright test --config playwright.e2e.config.js",
+    "tutorial:record": "bash test/e2e/record-tutorial.sh"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1"

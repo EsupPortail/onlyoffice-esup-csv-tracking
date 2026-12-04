@@ -74,6 +74,10 @@ Vary: Origin
 
 Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses too, including `401`, so the plugin can report an expired or invalid token. Include `Vary: Origin` on those responses when the allowed origin is selected dynamically.
 
+## Video tutorial
+
+[Watch the English-subtitled tutorial (MP4)](docs/csv-tracking-tutorial.mp4). It shows how to import a payment CSV, convert cents to euros, format the new column as currency, and build a pivot table and pie chart that summarize payments by label. The final refresh adds a payment, extends the conversion formula, and updates the totals and chart while preserving a note on the original payment. The chart uses the two category rows selected in the tutorial. If a new category appears, include its row in the chart data range.
+
 ## Develop and test
 
 This plugin is maintained with assistance from a large language model (LLM).
@@ -86,6 +90,17 @@ npm run package
 ```
 
 The unit tests cover CSV parsing and workbook refresh logic. The Playwright tests exercise the panel in Chromium with a simulated ONLYOFFICE bridge and fake CSVs. The packaged plugin contains only the contents of `plugin/`.
+
+A separate Playwright E2E job runs on pull requests against ONLYOFFICE Docs 9.1.0 in Docker. It opens a disposable workbook, loads the plugin from the checkout, and serves two payment snapshots over local HTTPS. To run it locally from the repository root with Docker Compose and OpenSSL on Linux, first install the npm dependencies and Chromium as shown above.
+
+```sh
+export COMPOSE_FILE=test/e2e/compose.yml COMPOSE_PROJECT_NAME=csv-tracking-e2e
+docker compose up -d --wait
+npm run test:e2e
+docker compose down -v
+```
+
+With the same container running, use `npm run tutorial:record` to replay the E2E scenario with reading pauses and English subtitles. The recording command uses FFmpeg to build `docs/csv-tracking-tutorial.mp4`.
 
 Before submitting a release, smoke-test the packaged plugin in ONLYOFFICE Spreadsheet Editor. Verify English and French, the light and dark themes, the panel close action, and a refresh in an existing workbook. Use a disposable workbook and fake CSV data when preparing catalogue screenshots.
 
