@@ -1,0 +1,109 @@
+1
+00:00:04,350 --> 00:00:11,409
+Let’s import payments into ONLYOFFICE, convert cents
+to euros, and build a summary that updates on
+refresh.
+
+2
+00:00:12,600 --> 00:00:19,120
+Paste the export URL, enter your bearer token, and
+select Analyze CSV to preview the payments.
+
+3
+00:00:19,350 --> 00:00:28,449
+Choose ID as the row key. Keep it as text to
+preserve leading zeros. Set Cents to Number, then
+save and import.
+
+4
+00:00:29,850 --> 00:00:38,901
+Open the tracking sheet. In cell D1, add a header
+named Paid in euros. This column will hold our
+conversion formulas.
+
+5
+00:00:39,600 --> 00:00:47,355
+In D2, enter equals C2 divided by one hundred. That
+converts the first payment from cents to euros.
+
+6
+00:00:48,850 --> 00:00:56,821
+In D3, divide C3 by one hundred. On refresh, any new
+rows will inherit the formula from this row.
+
+7
+00:00:59,350 --> 00:01:03,745
+Select both amounts and press Control one to open
+Number Format.
+
+8
+00:01:04,600 --> 00:01:07,819
+From the category list, choose Currency.
+
+9
+00:01:10,100 --> 00:01:13,007
+In the Symbols list, choose the euro.
+
+10
+00:01:15,100 --> 00:01:19,423
+Check the preview, leave two decimal places, and
+click OK.
+
+11
+00:01:21,850 --> 00:01:30,445
+Add a Note header in E1. Type Reviewed next to
+payment zero zero zero one, so you can check that
+the note survives the refresh.
+
+12
+00:01:34,100 --> 00:01:41,110
+Select the four columns, including the headers and
+formulas. On the Insert tab, select Pivot Table.
+
+13
+00:01:41,350 --> 00:01:45,385
+Check the range, keep New sheet selected, and
+confirm.
+
+14
+00:01:46,600 --> 00:01:53,155
+Select Label in the field list. It goes into Rows,
+giving you one line per payment label.
+
+15
+00:01:54,850 --> 00:02:01,165
+Add the euro amounts to Values. The pivot table uses
+Sum for this numeric field.
+
+16
+00:02:01,600 --> 00:02:08,855
+The table already shows how much came from dues and
+workshops. Together, they total thirty-two euros and
+fifty cents.
+
+17
+00:02:09,100 --> 00:02:15,919
+Select the labels and their totals, leaving out
+Grand Total. Then choose Chart from the Insert tab.
+
+18
+00:02:17,100 --> 00:02:20,151
+Choose Pie to see each category’s share.
+
+19
+00:02:22,850 --> 00:02:30,917
+The export now includes a new payment and a revised
+workshop amount. Re-enter your token and click
+Refresh CSV.
+
+20
+00:02:31,350 --> 00:02:38,721
+The new total is forty-five euros. The pie chart
+updates to show the new split between dues and
+workshops.
+
+21
+00:02:41,100 --> 00:02:47,219
+The new row inherited the formula and euro format.
+Your note stayed with the original payment.
+

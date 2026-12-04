@@ -1,0 +1,111 @@
+1
+00:00:04,350 --> 00:00:11,409
+Importemos pagos en ONLYOFFICE, convirtamos céntimos
+a euros y creemos un resumen que se actualiza.
+
+2
+00:00:12,600 --> 00:00:19,120
+Pega la URL de exportación, introduce tu token de
+tipo Bearer y pulsa «Analyze CSV» para previsualizar
+los pagos.
+
+3
+00:00:19,350 --> 00:00:28,449
+Elige ID como clave de fila. Déjala como texto para
+conservar los ceros iniciales. Configura Cents como
+número y, después, guarda e importa.
+
+4
+00:00:29,850 --> 00:00:38,901
+Abre la hoja de seguimiento. En D1, añade un
+encabezado para los pagos en euros. Esta columna
+contendrá las fórmulas de conversión.
+
+5
+00:00:39,600 --> 00:00:47,355
+En D2, escribe «igual a C2 dividido entre cien». Así
+conviertes el primer pago de céntimos a euros.
+
+6
+00:00:48,850 --> 00:00:56,821
+En D3, divide C3 entre cien. Al actualizar, las
+filas nuevas heredarán la fórmula de esta fila.
+
+7
+00:00:59,350 --> 00:01:03,745
+Selecciona ambos importes y pulsa Ctrl+1 para abrir
+el formato de número.
+
+8
+00:01:04,600 --> 00:01:07,819
+En la lista de categorías, elige «Currency».
+
+9
+00:01:10,100 --> 00:01:13,007
+En la lista «Symbols», elige el euro.
+
+10
+00:01:15,100 --> 00:01:19,423
+Comprueba la vista previa, deja dos decimales y
+pulsa OK.
+
+11
+00:01:21,850 --> 00:01:30,445
+Añade el encabezado «Note» en E1. Escribe «Reviewed»
+junto al pago 0001 para comprobar que la nota se
+conserva al actualizar.
+
+12
+00:01:34,100 --> 00:01:41,110
+Selecciona las cuatro columnas, incluidos los
+encabezados y las fórmulas. En la pestaña «Insert»,
+elige «Pivot Table».
+
+13
+00:01:41,350 --> 00:01:45,385
+Comprueba el rango, deja marcada la opción «New
+sheet» y confirma.
+
+14
+00:01:46,600 --> 00:01:53,155
+Marca «Label» en la lista de campos. Se añade a
+«Rows» y crea una fila por concepto de pago.
+
+15
+00:01:54,850 --> 00:02:01,165
+Añade los importes en euros a «Values». La tabla
+dinámica aplica la suma a este campo numérico.
+
+16
+00:02:01,600 --> 00:02:08,855
+La tabla ya muestra cuánto se ingresó por cuotas y
+talleres. En total, son 32,50 euros.
+
+17
+00:02:09,100 --> 00:02:15,919
+Selecciona los conceptos y sus importes, sin incluir
+«Grand Total». Después, elige «Chart» en la pestaña
+«Insert».
+
+18
+00:02:17,100 --> 00:02:20,151
+Elige «Pie» para ver qué parte corresponde a cada
+categoría.
+
+19
+00:02:22,850 --> 00:02:30,917
+La exportación ya incluye un pago nuevo y un importe
+de taller actualizado. Vuelve a introducir tu token
+y pulsa «Refresh CSV».
+
+20
+00:02:31,350 --> 00:02:38,721
+El nuevo total es de 45 euros. El gráfico circular
+muestra la nueva distribución entre las cuotas y los
+talleres.
+
+21
+00:02:41,100 --> 00:02:47,219
+La fila nueva heredó la fórmula y el formato en
+euros. Tu nota sigue asociada al pago original.
+

@@ -67,14 +67,9 @@ async function startHost() {
       return res.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html>
 <html lang="en"><title>CSV Tracking tutorial</title>
 <style>
-* { box-sizing: border-box }
-body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #101826 }
-main { flex: 1; min-height: 0 }
-#caption { flex: 0 0 86px; display: grid; place-items: center; padding: 8px 90px; color: white;
-           font: 600 23px/1.35 Arial, sans-serif; text-align: center }
-#caption[hidden] { display: none }
+html, body, main { height: 100%; margin: 0 }
 </style>
-<main><div id="editor"></div></main><div id="caption" hidden></div>
+<main><div id="editor"></div></main>
 <script src="${editor}/web-apps/apps/api/documents/api.js"></script>
 <script>new DocsAPI.DocEditor('editor', ${JSON.stringify(config)})</script>`);
     }

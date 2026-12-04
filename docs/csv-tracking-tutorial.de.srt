@@ -1,0 +1,120 @@
+1
+00:00:04,350 --> 00:00:11,409
+Wir importieren Zahlungen in ONLYOFFICE, rechnen
+Cent in Euro um und erstellen eine aktualisierbare
+Übersicht.
+
+2
+00:00:12,600 --> 00:00:19,120
+Fügen Sie die Export-URL ein, geben Sie Ihr
+Bearer-Token ein und klicken Sie auf „Analyze CSV“,
+um die Zahlungen in der Vorschau zu sehen.
+
+3
+00:00:19,350 --> 00:00:28,449
+Wählen Sie ID als Zeilenschlüssel. Behalten Sie das
+Textformat bei, damit führende Nullen erhalten
+bleiben. Stellen Sie Cents auf „Number“, dann
+speichern und importieren Sie.
+
+4
+00:00:29,850 --> 00:00:38,901
+Öffnen Sie das Tabellenblatt zur Nachverfolgung.
+Geben Sie in D1 eine Überschrift für Zahlungen in
+Euro ein. In diese Spalte kommen die
+Umrechnungsformeln.
+
+5
+00:00:39,600 --> 00:00:47,355
+Geben Sie in D2 „gleich C2 geteilt durch hundert“
+ein. So rechnen Sie die erste Zahlung von Cent in
+Euro um.
+
+6
+00:00:48,850 --> 00:00:56,821
+Teilen Sie in D3 den Wert aus C3 durch hundert. Beim
+Aktualisieren übernehmen neue Zeilen die Formel aus
+dieser Zeile.
+
+7
+00:00:59,350 --> 00:01:03,745
+Markieren Sie beide Beträge und drücken Sie Strg+1,
+um das Zahlenformat zu öffnen.
+
+8
+00:01:04,600 --> 00:01:07,819
+Wählen Sie in der Kategorienliste „Currency“.
+
+9
+00:01:10,100 --> 00:01:13,007
+Wählen Sie in der Liste „Symbols“ den Euro aus.
+
+10
+00:01:15,100 --> 00:01:19,423
+Prüfen Sie die Vorschau, behalten Sie zwei
+Dezimalstellen bei und klicken Sie auf OK.
+
+11
+00:01:21,850 --> 00:01:30,445
+Geben Sie in E1 die Überschrift „Note“ ein.
+Schreiben Sie „Reviewed“ neben die Zahlung 0001, um
+zu prüfen, ob der Vermerk beim Aktualisieren
+erhalten bleibt.
+
+12
+00:01:34,100 --> 00:01:41,110
+Markieren Sie die vier Spalten einschließlich
+Überschriften und Formeln. Wählen Sie auf der
+Registerkarte „Insert“ den Befehl „Pivot Table“.
+
+13
+00:01:41,350 --> 00:01:45,385
+Prüfen Sie den Bereich, lassen Sie „New sheet“
+ausgewählt und bestätigen Sie.
+
+14
+00:01:46,600 --> 00:01:53,155
+Wählen Sie „Label“ in der Feldliste. Das Feld kommt
+in den Bereich „Rows“, sodass jede
+Zahlungsbezeichnung eine eigene Zeile erhält.
+
+15
+00:01:54,850 --> 00:02:01,165
+Fügen Sie die Eurobeträge zum Bereich „Values“
+hinzu. Die Pivot-Tabelle summiert dieses Zahlenfeld.
+
+16
+00:02:01,600 --> 00:02:08,855
+Die Tabelle zeigt bereits die Einnahmen aus
+Beiträgen und Workshops. Zusammen ergeben sie 32,50
+Euro.
+
+17
+00:02:09,100 --> 00:02:15,919
+Markieren Sie die Bezeichnungen und Beträge ohne die
+Zeile „Grand Total“. Wählen Sie dann „Chart“ auf der
+Registerkarte „Insert“.
+
+18
+00:02:17,100 --> 00:02:20,151
+Wählen Sie „Pie“, um die Anteile der Kategorien zu
+sehen.
+
+19
+00:02:22,850 --> 00:02:30,917
+Der Export enthält jetzt eine neue Zahlung und einen
+geänderten Workshop-Betrag. Geben Sie das Token
+erneut ein und klicken Sie auf „Refresh CSV“.
+
+20
+00:02:31,350 --> 00:02:38,721
+Die neue Gesamtsumme beträgt 45 Euro. Das
+Kreisdiagramm zeigt die neue Verteilung zwischen
+Beiträgen und Workshops.
+
+21
+00:02:41,100 --> 00:02:47,219
+Die neue Zeile hat die Formel und das Euroformat
+übernommen. Ihr Vermerk bleibt bei der
+ursprünglichen Zahlung.
+

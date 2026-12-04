@@ -1,0 +1,118 @@
+1
+00:00:04,350 --> 00:00:11,409
+Importons des paiements dans ONLYOFFICE,
+convertissons les centimes en euros et créons une
+synthèse qui s’actualise.
+
+2
+00:00:12,600 --> 00:00:19,120
+Collez l’URL d’export, saisissez votre jeton Bearer,
+puis cliquez sur « Analyze CSV » pour prévisualiser
+les paiements.
+
+3
+00:00:19,350 --> 00:00:28,449
+Choisissez ID comme clé de ligne. Gardez le type
+Texte pour conserver les zéros initiaux. Choisissez
+Nombre pour Cents, puis enregistrez et importez.
+
+4
+00:00:29,850 --> 00:00:38,901
+Ouvrez la feuille de suivi. En D1, ajoutez un
+en-tête pour les paiements en euros. Cette colonne
+contiendra les formules de conversion.
+
+5
+00:00:39,600 --> 00:00:47,355
+En D2, tapez « égal C2 divisé par cent ». Le premier
+paiement passe ainsi des centimes aux euros.
+
+6
+00:00:48,850 --> 00:00:56,821
+En D3, divisez C3 par cent. À l’actualisation, les
+nouvelles lignes reprendront la formule de cette
+ligne.
+
+7
+00:00:59,350 --> 00:01:03,745
+Sélectionnez les deux montants, puis appuyez sur
+Ctrl+1 pour ouvrir le format numérique.
+
+8
+00:01:04,600 --> 00:01:07,819
+Dans la liste des catégories, choisissez « Currency
+».
+
+9
+00:01:10,100 --> 00:01:13,007
+Dans la liste « Symbols », choisissez l’euro.
+
+10
+00:01:15,100 --> 00:01:19,423
+Vérifiez l’aperçu, gardez deux décimales et cliquez
+sur OK.
+
+11
+00:01:21,850 --> 00:01:30,445
+Ajoutez l’en-tête « Note » en E1. Tapez « Reviewed »
+à côté du paiement 0001 pour vérifier que la note
+reste après l’actualisation.
+
+12
+00:01:34,100 --> 00:01:41,110
+Sélectionnez les quatre colonnes avec les en-têtes
+et les formules. Dans l’onglet « Insert »,
+choisissez « Pivot Table ».
+
+13
+00:01:41,350 --> 00:01:45,385
+Vérifiez la plage, gardez « New sheet » sélectionné
+et confirmez.
+
+14
+00:01:46,600 --> 00:01:53,155
+Cochez « Label » dans la liste des champs. Il
+rejoint la zone « Rows », avec une ligne par libellé
+de paiement.
+
+15
+00:01:54,850 --> 00:02:01,165
+Ajoutez les montants en euros à « Values ». Le
+tableau croisé utilise la somme pour ce champ
+numérique.
+
+16
+00:02:01,600 --> 00:02:08,855
+Le tableau affiche déjà les montants des cotisations
+et des ateliers. Ensemble, ils totalisent 32,50
+euros.
+
+17
+00:02:09,100 --> 00:02:15,919
+Sélectionnez les libellés et leurs montants, sans la
+ligne « Grand Total ». Dans l’onglet « Insert »,
+choisissez « Chart ».
+
+18
+00:02:17,100 --> 00:02:20,151
+Choisissez « Pie » pour voir la part de chaque
+catégorie.
+
+19
+00:02:22,850 --> 00:02:30,917
+L’export contient maintenant un nouveau paiement et
+un montant d’atelier modifié. Ressaisissez votre
+jeton et cliquez sur « Refresh CSV ».
+
+20
+00:02:31,350 --> 00:02:38,721
+Le nouveau total est de 45 euros. Le camembert
+reflète la nouvelle répartition entre les
+cotisations et les ateliers.
+
+21
+00:02:41,100 --> 00:02:47,219
+La nouvelle ligne a repris la formule et le format
+euro. Votre note est restée sur le paiement
+d’origine.
+

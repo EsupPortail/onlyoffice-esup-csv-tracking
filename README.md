@@ -76,7 +76,9 @@ Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses
 
 ## Video tutorial
 
-[Watch the English-subtitled tutorial (MP4)](docs/csv-tracking-tutorial.mp4). It shows how to import a payment CSV, convert cents to euros, format the new column as currency, and build a pivot table and pie chart that summarize payments by label. The final refresh adds a payment, extends the conversion formula, and updates the totals and chart while preserving a note on the original payment. The chart uses the two category rows selected in the tutorial. If a new category appears, include its row in the chart data range.
+[Watch the tutorial with English narration (MP4)](docs/csv-tracking-tutorial.mp4). It shows how to import a payment CSV, convert cents to euros, format the new column as currency, and build a pivot table and pie chart that summarize payments by label. The final refresh adds a payment, extends the conversion formula, and updates the totals and chart while preserving a note on the original payment. The chart uses the two category rows selected in the tutorial. If a new category appears, include its row in the chart data range.
+
+Download a subtitle track and open it with the MP4 in your video player. [English](docs/csv-tracking-tutorial.en.srt) · [Français](docs/csv-tracking-tutorial.fr.srt) · [Español](docs/csv-tracking-tutorial.es.srt) · [Deutsch](docs/csv-tracking-tutorial.de.srt)
 
 ## Develop and test
 
@@ -100,7 +102,17 @@ npm run test:e2e
 docker compose down -v
 ```
 
-With the same container running, use `npm run tutorial:record` to replay the E2E scenario with reading pauses and English subtitles. The recording command uses FFmpeg to build `docs/csv-tracking-tutorial.mp4`.
+With the same container running, use `npm run tutorial:record` to capture a clean video with pauses for narration. The source MP4 is saved as `test-results-onlyoffice/tutorial-source.mp4`.
+
+To narrate a new recording, review its timing and create a UTF-8 TSV with one cue per row. Use the existing [narration script](docs/csv-tracking-tutorial.narration.tsv) as a template. The `start` column is the cue start in seconds, `en` is the exact English narration, and the other columns hold the translations. Install FFmpeg, FFprobe, and Edge TTS, then run the generator with the source MP4, the timed script, and the desired output path.
+
+```sh
+python3 -m venv /tmp/csv-tracking-tts
+/tmp/csv-tracking-tts/bin/pip install edge-tts==7.4.2
+/tmp/csv-tracking-tts/bin/python scripts/narrate-video.py input.mp4 cues.tsv output.mp4 --rate +6%
+```
+
+The generator uses the same timestamps for every SRT and copies the source video into the new MP4 alongside the narration. To remove an existing subtitle strip below the editor, pass `--crop-bottom` with its height in pixels.
 
 Before submitting a release, smoke-test the packaged plugin in ONLYOFFICE Spreadsheet Editor. Verify English and French, the light and dark themes, the panel close action, and a refresh in an existing workbook. Use a disposable workbook and fake CSV data when preparing catalogue screenshots.
 
