@@ -78,7 +78,7 @@ Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses
 
 [Watch the tutorial with English narration (MP4)](docs/csv-tracking-tutorial.mp4). It shows how to import a payment CSV, convert cents to euros, format the new column as currency, and build a pivot table and pie chart that summarize payments by label. The final refresh adds a payment, extends the conversion formula, and updates the totals and chart while preserving a note on the original payment. The chart uses the two category rows selected in the tutorial. If a new category appears, include its row in the chart data range.
 
-Download a subtitle track and open it with the MP4 in your video player. [English](docs/csv-tracking-tutorial.en.srt) · [Français](docs/csv-tracking-tutorial.fr.srt) · [Español](docs/csv-tracking-tutorial.es.srt) · [Deutsch](docs/csv-tracking-tutorial.de.srt)
+In a compatible player, choose English, French, Spanish, or German from the MP4 subtitle menu. The same tracks are also available as SRT files. [English](docs/csv-tracking-tutorial.en.srt) · [Français](docs/csv-tracking-tutorial.fr.srt) · [Español](docs/csv-tracking-tutorial.es.srt) · [Deutsch](docs/csv-tracking-tutorial.de.srt)
 
 ## Develop and test
 
@@ -112,7 +112,7 @@ python3 -m venv /tmp/csv-tracking-tts
 /tmp/csv-tracking-tts/bin/python scripts/narrate-video.py input.mp4 cues.tsv output.mp4 --rate +6%
 ```
 
-The generator uses the same timestamps for every SRT and copies the source video into the new MP4 alongside the narration. To remove an existing subtitle strip below the editor, pass `--crop-bottom` with its height in pixels.
+The generator embeds selectable subtitle tracks in the MP4 and exports matching SRT files with identical timestamps. To remove an existing subtitle strip below the editor, pass `--crop-bottom` with its height in pixels.
 
 Before submitting a release, smoke-test the packaged plugin in ONLYOFFICE Spreadsheet Editor. Verify English and French, the light and dark themes, the panel close action, and a refresh in an existing workbook. Use a disposable workbook and fake CSV data when preparing catalogue screenshots.
 

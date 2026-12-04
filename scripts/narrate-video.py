@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add an English Edge TTS narration and write synchronized SRT sidecars."""
+"""Add English Edge TTS narration and synchronized MP4 and SRT subtitles."""
 
 import argparse
 import asyncio
@@ -15,6 +15,27 @@ import edge_tts
 
 
 SAMPLE_RATE = 24_000
+SUBTITLE_LANGUAGES = {
+    "en": ("eng", "English"),
+    "fr": ("fra", "Français"),
+    "es": ("spa", "Español"),
+    "de": ("deu", "Deutsch"),
+}
+
+
+def subtitle_options(sidecars, first_input):
+    inputs = []
+    streams = ["-c:s", "mov_text"]
+    for index, (language, path) in enumerate(sidecars.items()):
+        code, name = SUBTITLE_LANGUAGES.get(language, ("und", language))
+        inputs.extend(["-i", path])
+        streams.extend([
+            "-map", f"{first_input + index}:s:0",
+            f"-metadata:s:s:{index}", f"language={code}",
+            f"-metadata:s:s:{index}", f"handler_name={name}",
+            f"-disposition:s:{index}", "default" if language == "en" else "0",
+        ])
+    return inputs, streams
 
 
 def run(*command, capture=False):
@@ -118,12 +139,7 @@ def main():
         if args.crop_bottom:
             video_options = ["-vf", f"crop=iw:ih-{args.crop_bottom}:0:0", "-c:v", "libx264",
                              "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"]
-        out = work / args.output.name
-        run("ffmpeg", "-v", "error", "-i", args.video, "-i", narration,
-            "-map", "0:v:0", "-map", "1:a:0", *video_options,
-            "-af", "loudnorm=I=-16:LRA=7:TP=-1.5", "-ar", "48000",
-            "-c:a", "aac", "-b:a", "128k", "-metadata:s:a:0", "language=eng",
-            "-movflags", "+faststart", out)
+        sidecars = {}
         for lang in languages:
             subtitles = []
             for index, (cue, start, end) in enumerate(zip(cues, starts, ends, strict=True), 1):
@@ -131,7 +147,16 @@ def main():
                 subtitles.append(f"{index}\n{timestamp(start)} --> {timestamp(end)}\n{line}\n\n")
             sidecar = args.output.with_suffix(f".{lang}.srt")
             (work / sidecar.name).write_text("".join(subtitles), encoding="utf-8")
-            (work / sidecar.name).replace(sidecar)
+            sidecars[lang] = work / sidecar.name
+        out = work / args.output.name
+        subtitle_inputs, subtitle_streams = subtitle_options(sidecars, first_input=2)
+        run("ffmpeg", "-v", "error", "-i", args.video, "-i", narration, *subtitle_inputs,
+            "-map", "0:v:0", "-map", "1:a:0", *video_options,
+            "-af", "loudnorm=I=-16:LRA=7:TP=-1.5", "-ar", "48000",
+            "-c:a", "aac", "-b:a", "128k", "-metadata:s:a:0", "language=eng",
+            *subtitle_streams, "-movflags", "+faststart", out)
+        for sidecar in sidecars.values():
+            sidecar.replace(args.output.parent / sidecar.name)
         out.replace(args.output)
 
 
