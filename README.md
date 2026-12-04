@@ -76,6 +76,8 @@ Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses
 
 ## Video tutorial
 
+https://github.com/user-attachments/assets/666d5975-c252-4df3-b7de-34d63aabab68
+
 [Watch the tutorial with English narration (MP4)](docs/csv-tracking-tutorial.mp4). It shows how to import a payment CSV, convert cents to euros, format the new column as currency, and build a pivot table and pie chart that summarize payments by label. The final refresh adds a payment, extends the conversion formula, and updates the totals and chart while preserving a note on the original payment. The chart uses the two category rows selected in the tutorial. If a new category appears, include its row in the chart data range.
 
 In a compatible player, choose English, French, Spanish, or German from the MP4 subtitle menu. The same tracks are also available as SRT files. [English](docs/csv-tracking-tutorial.en.srt) · [Français](docs/csv-tracking-tutorial.fr.srt) · [Español](docs/csv-tracking-tutorial.es.srt) · [Deutsch](docs/csv-tracking-tutorial.de.srt)
