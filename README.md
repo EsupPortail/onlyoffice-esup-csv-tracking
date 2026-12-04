@@ -12,7 +12,7 @@ The interface defaults to English and supports French when the editor uses a Fre
 
 - Paste the export URL and token, then select **Analyze CSV**. Check the delimiter and preview, choose the key column and column types, then select **Save and import**.
 - Add annotations and formulas to the right of the imported columns. Each data row needs a unique, stable key. The key stays text so leading zeroes survive.
-- Share the workbook to share the source settings. Each reader supplies their own token. The optional **Remember** setting stores it only in that browser.
+- Share the workbook to share the source settings. When entering a token in a configured workbook, each reader must paste the URL from the export application. The plugin sends the token only if that URL matches the workbook's export URL. The optional **Remember** setting stores the token only in that browser for the confirmed URL.
 
 The source must return UTF-8 `text/csv` and accept the token in the `Authorization: Bearer` header. The URL must use HTTPS and may not include credentials, query parameters, or a fragment.
 

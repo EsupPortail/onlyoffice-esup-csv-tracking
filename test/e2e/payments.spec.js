@@ -132,7 +132,8 @@ test('payment formulas and pivot totals follow a live CSV refresh', async ({ pag
 
     host.advance();
     await panel.getByLabel('Bearer token').fill(token);
-    await pauseForTutorial(page, 'The export now has payment 0003 and an updated Workshop payment. Enter your token again and click Refresh CSV.');
+    await panel.getByLabel('Paste the URL from the export application').fill(exportUrl);
+    await pauseForTutorial(page, 'The export now has payment 0003 and an updated Workshop payment. Enter your token, paste the export URL again, and click Refresh CSV.');
     await panel.getByRole('button', { name: 'Refresh CSV' }).click();
     await expect(status).toContainText('Rows refreshed: 3. New rows: 1. Pivot tables refreshed: 1.');
     await expect.poll(async () => (await state()).pivots).toEqual([

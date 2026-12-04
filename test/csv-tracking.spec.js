@@ -105,12 +105,29 @@ test('CSV settings follow the shared workbook and each reader supplies their tok
     await expect(reader.getByLabel('Bearer token')).toHaveValue('');
     expect(requests).toEqual(['Bearer first-user-token', 'Bearer first-user-token']);
     await reader.getByLabel('Bearer token').fill('second-user-token');
+    const confirmation = reader.getByLabel('Paste the URL from the export application');
+    await expect(confirmation).toBeEmpty();
+    await reader.getByRole('button', { name: 'Refresh CSV' }).click();
+    await expect(reader.getByRole('status')).toContainText('Paste the URL from the export application');
+    expect(requests).toHaveLength(2);
+    await confirmation.fill('https://csv.example.test/other.csv');
+    await reader.getByRole('button', { name: 'Refresh CSV' }).click();
+    await expect(reader.getByRole('status')).toContainText('does not match');
+    expect(requests).toHaveLength(2);
+    await confirmation.fill(source);
+    await reader.getByLabel('Remember the token', { exact: false }).check();
     await reader.getByRole('button', { name: 'Refresh CSV' }).click();
     await expect(reader.getByRole('status')).toContainText('New CSV columns');
+    await expect(confirmation).toBeHidden();
     expect(await reader.evaluate(() => window.workbook['CSV_Tracking'])).toMatchObject({
       A2: 'Paris', B2: '0001', C2: 13, D2: 'Annotation', B3: '0002', B4: '0003',
     });
     expect(requests.at(-1)).toBe('Bearer second-user-token');
+    await reader.reload();
+    await reader.evaluate(() => Asc.plugin.init());
+    await expect(reader.getByRole('status')).toContainText('Rows refreshed: 2');
+    await expect(confirmation).toBeHidden();
+    expect(requests.slice(2)).toEqual(['Bearer second-user-token', 'Bearer second-user-token']);
   } finally {
     await reader.close();
   }
@@ -132,6 +149,7 @@ test('a single-column tab-separated source keeps its text key and rejects a miss
   try {
     await openPlugin(reader, workbook, 'other\tdescription\n0007\tParis', requests);
     await reader.getByLabel('Bearer token').fill('reader-token');
+    await reader.getByLabel('Paste the URL from the export application').fill(source);
     await reader.getByRole('button', { name: 'Refresh CSV' }).click();
     await expect(reader.getByRole('status')).toContainText('A configured column is missing');
     expect(await reader.evaluate(() => window.workbook)).toEqual(workbook);
@@ -211,6 +229,7 @@ test('existing generic workbooks retain their original tracking worksheet', asyn
   }, 'id\n0002\n0001', []);
   await expect(page.getByLabel('Export URL')).toHaveValue(source);
   await page.getByLabel('Bearer token').fill('reader-token');
+  await page.getByLabel('Paste the URL from the export application').fill(source);
   await page.getByRole('button', { name: 'Refresh CSV' }).click();
   await expect(page.getByRole('status')).toContainText('Rows refreshed: 2');
   const workbook = await page.evaluate(() => window.workbook);
