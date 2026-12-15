@@ -81,7 +81,7 @@ async function openPlugin(page, workbook, csv, requests, url = source) {
 
 test('CSV settings follow the shared workbook and each reader supplies their token', async ({ browser, page }) => {
   const requests = [];
-  await openPlugin(page, {}, 'label,key,total\n"Paris, FR",0001,12.5\nLyon,0002,10', requests);
+  await openPlugin(page, {}, 'label,key,total\n\n"Paris, FR",0001,12.5\nLyon,0002,10\n\n', requests);
   await page.getByLabel('Export URL').fill(source);
   await page.getByLabel('Bearer token').fill('first-user-token');
   await page.getByLabel('Remember the token', { exact: false }).check();
@@ -100,7 +100,7 @@ test('CSV settings follow the shared workbook and each reader supplies their tok
 
   const reader = await browser.newPage();
   try {
-    await openPlugin(reader, workbook, 'total,key,label,extra\n20,0003,Nantes,x\n13,0001,Paris,y', requests);
+    await openPlugin(reader, workbook, 'total,key,label,extra\n20,0003,Nantes,x\n\n13,0001,Paris,y\n\n', requests);
     await expect(reader.getByLabel('Export URL')).toHaveValue(source);
     await expect(reader.getByLabel('Bearer token')).toHaveValue('');
     expect(requests).toEqual(['Bearer first-user-token', 'Bearer first-user-token']);
@@ -174,6 +174,13 @@ test('the panel defaults to English and supports a French editor locale', async 
     Asc.plugin.onTranslate();
   }, french);
   await expect(page).toHaveTitle('Suivi CSV');
+  const help = page.locator('#help');
+  await expect(help.locator('ol')).toBeHidden();
+  await help.getByText('Aide et documentation').click();
+  await expect(help.locator('ol')).toContainText('clé unique et stable');
+  await expect(help.getByRole('link')).toHaveCount(4);
+  await help.locator('summary').press('Enter');
+  await expect(help.locator('ol')).toBeHidden();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByLabel('Colonne identifiant chaque ligne')).toBeVisible();
   await expect(page.getByLabel('key').locator('option[value="number"]')).toHaveText('Nombre');

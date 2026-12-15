@@ -16,7 +16,21 @@ The interface defaults to English and supports French when the editor uses a Fre
 
 The source must return UTF-8 `text/csv` and accept the token in the `Authorization: Bearer` header. The URL must use HTTPS and may not include credentials, query parameters, or a fragment.
 
-CSV Tracking imports records into a worksheet named `CSV_Tracking`. Keep that name in ONLYOFFICE Docs 9.1 if you want pivot tables to expand as rows are added.
+## Workbook sheets
+
+The first import creates two sheets. Keep their names unchanged so refreshes and pivot table updates can find them.
+
+| Sheet | Contents |
+| --- | --- |
+| `CSV_Tracking` | Imported records, with your notes and formulas to the right. Leave the keys intact. |
+| `Configuration suivi CSV` | Shared export URL, delimiter, key, column types and refresh settings. Leave this sheet unchanged. The token is never saved here. |
+
+## Try two sample exports
+
+1. Download [projects-v1.csv](docs/examples/projects-v1.csv) and [projects-v2.csv](docs/examples/projects-v2.csv). Serve the first file through the authenticated endpoint described below. The plugin reads a URL, so a local file or a GitHub preview link won't work directly.
+2. Analyze the export. Choose **Comma**, `project_id` as the key and **Number** for `hours`. Import the rows.
+3. In `CSV_Tracking`, enter `Notes` in F1 and `Review design` in F2 beside project `0001`. Enter `Days` in G1 and `=E2/8` in G2. Fill the formula down through G4.
+4. Serve the second file at the same URL and refresh. Project `0001` moves within the export and now has 18.5 hours. Its note stays with it. Project `0004` appears on a new row with a formula for 0.75 days.
 
 ## Make your web application compatible
 
@@ -27,6 +41,8 @@ Return `200 OK` with `Content-Type: text/csv; charset=utf-8`. Include a header r
 Include a key such as `record_id` that is unique within the export, nonempty, and stable across refreshes. The order of rows may change. The plugin keeps the key as text, so `0001` stays distinct from `1`. Keep configured column names stable. The plugin matches columns by header, even if they arrive in a different order.
 
 The plugin rejects headers and text cells that start with `=`, `+`, `-`, or `@` after leading whitespace or control characters. CSV quoting alone does not make these values safe. Prefix such text with an apostrophe or encode it as safe display text before serializing it. For columns imported as numbers, use plain decimal values without currency symbols or thousands separators.
+
+Blank lines, including whitespace-only lines, are skipped outside quoted fields. A row containing separators or an explicitly quoted empty field still undergoes validation. A missing key fails the import. Use a permanent application ID or UUID as the key. A row number changes when records are sorted or inserted.
 
 ### Same-origin deployment
 
@@ -73,6 +89,39 @@ Vary: Origin
 ```
 
 Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses too, including `401`, so the plugin can report an expired or invalid token. Include `Vary: Origin` on those responses when the allowed origin is selected dynamically.
+
+Because the plugin omits cookies, `Access-Control-Allow-Origin: *` also works on both responses. Always list `Authorization` explicitly in `Access-Control-Allow-Headers`. A wildcard there does not cover it.
+
+### Check cross-origin access with curl
+
+Replace the example URL and origin with your endpoint and the actual origin of the plugin panel. Set `CSV_TRACKING_TOKEN` to a test token. First simulate the browser's preflight without a token, then request the CSV.
+
+```sh
+url='https://app.example.org/exports/projects.csv'
+origin='https://onlyoffice.github.io'
+
+curl -i -X OPTIONS "$url" \
+  -H "Origin: $origin" \
+  -H 'Access-Control-Request-Method: GET' \
+  -H 'Access-Control-Request-Headers: Authorization'
+
+curl -i "$url" \
+  -H "Origin: $origin" \
+  -H "Authorization: Bearer ${CSV_TRACKING_TOKEN}"
+```
+
+Check the preflight headers above and look for `200 OK`, `Access-Control-Allow-Origin` and `Content-Type: text/csv; charset=utf-8` on the GET. Neither request should redirect. curl displays the headers without enforcing browser CORS rules. Confirm the result in the plugin too.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| curl succeeds but the plugin cannot reach the export | Inspect OPTIONS and GET in the browser's Network tab. Verify the panel origin and explicit authorization header allowance. |
+| 401 or 403 | Check the token's expiry and the user's export permissions. |
+| Redirect or HTML login page | Configure the export route to authenticate the bearer token directly, without redirecting to SSO. |
+| Response rejected as a CSV | Check the GET content type and body, including any proxy-generated error page. |
+| Delimiter detection fails | Check quoting and field counts, then select the delimiter manually. |
+| Notes appear on the wrong records | Check whether the source changed or reused identifiers. |
 
 ## Video tutorial
 

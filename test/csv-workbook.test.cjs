@@ -237,3 +237,30 @@ test("opening the plugin refreshes the CSV linked to the workbook with its saved
     assert.equal(elements.get("export-token").value, "");
     assert.match(elements.get("status").textContent, /Pivot tables refreshed: 1/);
 });
+
+test("blank lines are skipped without discarding explicit fields or multiline data", () => {
+    const { parseCsv, csvHeaders, readCsvRows } = vm.runInNewContext(script + "\n({parseCsv, csvHeaders, readCsvRows})");
+    const config = { key: "id", columns: [{ name: "id" }, { name: "note" }] };
+    for (const eol of ["\n", "\r\n", "\r"]) {
+        const input = ['\uFEFF', 'id;note', '', '1;"a', '', 'b"', '  ', '', '2;c', '', '  '].join(eol);
+        const rows = readCsvRows(parseCsv(input, ";"), config);
+        assert.deepEqual(Array.from(rows, row => [...row]), [["1", "a" + eol + eol + "b"], ["2", "c"]]);
+    }
+    assert.throws(() => csvHeaders(parseCsv("\n  \n", ";")), /headers/);
+    for (const row of [";", ";note", '""', "1;duplicate"]) {
+        assert.throws(() => readCsvRows(parseCsv("id;note\n1;ok\n" + row + "\n", ";"), config), /empty key/);
+    }
+    assert.equal(parseCsv('id\n""\n', ";").length, 2);
+});
+
+test("the documented project exports keep text IDs and import numeric hours", () => {
+    const { parseCsv, readCsvRows } = vm.runInNewContext(script + "\n({parseCsv, readCsvRows})");
+    const columns = ["project_id", "name", "department", "status", "hours"]
+        .map(name => ({ name, type: name === "hours" ? "number" : "text" }));
+    const projects = version => {
+        const input = fs.readFileSync(path.join(__dirname, "../docs/examples/projects-v" + version + ".csv"), "utf8");
+        return Array.from(readCsvRows(parseCsv(input, ","), { columns, key: "project_id" }), row => [row[0], row[4]]);
+    };
+    assert.deepEqual(projects(1), [["0001", 12.5], ["0002", 8], ["0003", 3.75]]);
+    assert.deepEqual(projects(2), [["0002", 14], ["0001", 18.5], ["0003", 3.75], ["0004", 6]]);
+});
