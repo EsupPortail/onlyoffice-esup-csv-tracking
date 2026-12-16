@@ -4,9 +4,60 @@ CSV Tracking refreshes an online CSV in ONLYOFFICE Spreadsheet Editor. It matche
 
 ## Install
 
-CSV Tracking targets ONLYOFFICE Docs 9.1 or later. Install the `onlyoffice-esup-csv-tracking.plugin` archive through the plugin manager. To deploy it privately on the web, serve the contents of `plugin/` over HTTPS and register the URL of its `config.json` in the editor configuration.
+CSV Tracking targets ONLYOFFICE Docs 9.1 or later. The interface defaults to English and supports French when the editor uses a French locale.
 
-The interface defaults to English and supports French when the editor uses a French locale.
+For a quick start, open a spreadsheet in editing mode, go to **Plugins → Plugin Manager**, find **CSV Tracking** (**Suivi CSV** in French) and select **Install**.
+
+### Choose a deployment
+
+> [!IMPORTANT]
+> For production exports containing financial or personal data, we recommend hosting CSV Tracking on a dedicated HTTPS origin controlled by your institution. This lets administrators review updates before deployment, limit the export’s CORS allowlist and keep the panel’s browser storage separate from unrelated applications.
+
+| Option | Best suited for | What to check |
+| --- | --- | --- |
+| ONLYOFFICE Marketplace | Quick installation and evaluation with sample data | Check the panel’s actual origin and browser permissions for internal exports. |
+| Local installation on ONLYOFFICE Docs | Making a reviewed version available to all users on a server | Plugins served from the same origin may share browser storage. |
+| Dedicated institutional origin | Sensitive exports and centrally managed deployments | Configure the editor integration, HTTPS hosting and export permissions. |
+
+The browser uses the panel’s origin (scheme, host and port) to scope access to storage and cross-origin responses. A separate folder alone does not isolate a plugin. If the panel shares an origin with other plugins, leave **Remember** unchecked. See [token storage](#connect-a-csv) and [Local Network Access](#local-network-access).
+
+### Host the panel on a dedicated origin
+
+1. Check out the release you have reviewed. Publish the **contents** of [`plugin/`](plugin/) on a dedicated HTTPS host such as `https://csv-tracking.example.org`. Keep the directory structure intact. Verify that `/config.json` returns the manifest and `/index.html` returns the panel from a user’s browser.
+2. Allow the editor to embed the panel. If the editor fetches the manifest across origins, configure the static host to allow the editor’s origin to read `config.json`. This is separate from the export server’s CORS policy.
+3. In the application that creates `DocsAPI.DocEditor`, append the manifest URL to [`editorConfig.plugins.pluginsData`](https://api.onlyoffice.com/docs/docs-api/usage-api/config/editor/plugins/). Preserve existing entries. The following example shows only the relevant part of the editor configuration.
+
+   ```json
+   {
+     "editorConfig": {
+       "plugins": {
+         "pluginsData": ["https://csv-tracking.example.org/config.json"]
+       }
+     }
+   }
+   ```
+
+4. If the export runs on another origin, follow the [CORS instructions](#cors-for-cross-origin-deployments) with `https://csv-tracking.example.org` as the allowed origin on the export route.
+5. Reopen the spreadsheet and launch CSV Tracking. In the browser’s Network tab, verify that the panel’s `index.html` loads from the dedicated host. Try a [sample export](#try-two-sample-exports) with a test token and confirm the cross-origin CSV request sends the expected `Origin` header.
+
+**External dependency.** [The panel](plugin/index.html) loads the ONLYOFFICE plugin SDK from `https://onlyoffice.github.io/sdkjs-plugins/v1/plugins.js`. This script runs in the panel’s context even when you host the plugin yourself. For a deployment without external script requests, serve a reviewed, compatible copy of the SDK locally, update the script URL in `index.html` and test the integration before rollout.
+
+### Install locally on ONLYOFFICE Docs
+
+For a standard Linux installation, run these commands from the reviewed checkout on the Document Server host to create a new plugin directory and copy the files:
+
+```bash
+dest=/var/www/onlyoffice/documentserver/sdkjs-plugins/esup-csv-tracking
+sudo mkdir "$dest" && sudo cp -R plugin/. "$dest/"
+```
+
+Verify that `config.json` sits directly inside `esup-csv-tracking/` and that the server can read the files. For Docker, mount the reviewed `plugin/` directory at the same destination inside the container so it survives container replacement.
+
+Reopen a spreadsheet in editing mode and look for CSV Tracking under **Plugins**. A service restart may be needed. Verify the panel URL and test an export as described above before enabling token storage. See [ONLYOFFICE Docs on-premises installation](https://api.onlyoffice.com/docs/plugins/development-workflow/installing-and-testing/docs-on-premises-installation/) for other platforms.
+
+### Install the archive in ONLYOFFICE Desktop Editors
+
+Run `npm run package` from the repository root with `zip` installed. In [Desktop Editors](https://api.onlyoffice.com/docs/plugins/development-workflow/installing-and-testing/desktop-editors-installation/), open **Plugins → Plugin Manager → Install plugin manually**, select `onlyoffice-esup-csv-tracking.plugin` and click **Open**. This installs the plugin on that workstation.
 
 ## Connect a CSV
 
