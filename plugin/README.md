@@ -8,6 +8,12 @@ Refresh an authenticated CSV in ONLYOFFICE Spreadsheet Editor 9.1 or later. CSV 
 2. Check the delimiter and preview. Choose a unique, permanent key and set the column types. Select **Save and import**.
 3. Add notes or formulas to the right of the imported columns. Select **Refresh CSV** to retrieve changes. For incremental exports, keep **Keep data for rows missing from the next CSV** selected.
 
+## Deployment and security
+
+The ONLYOFFICE Marketplace is a convenient way to install and try CSV Tracking. For production exports containing financial or personal data, we recommend **hosting the panel on a dedicated HTTPS origin controlled by your institution**. This lets administrators review updates, restrict CORS access to that origin and isolate the panel’s browser storage. A local installation in a separate folder alone does not provide that isolation.
+
+See the main README for step-by-step instructions to [host the panel on a dedicated origin](https://github.com/EsupPortail/onlyoffice-esup-csv-tracking#host-the-panel-on-a-dedicated-origin), [install locally on ONLYOFFICE Docs (Linux or Docker)](https://github.com/EsupPortail/onlyoffice-esup-csv-tracking#install-locally-on-onlyoffice-docs) or [install the archive in Desktop Editors](https://github.com/EsupPortail/onlyoffice-esup-csv-tracking#install-the-archive-in-onlyoffice-desktop-editors).
+
 ## Workbook sheets and privacy
 
 - `CSV_Tracking` holds the imported data and your annotations. Leave the key column intact.
