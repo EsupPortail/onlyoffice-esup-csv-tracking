@@ -12,7 +12,9 @@ The interface defaults to English and supports French when the editor uses a Fre
 
 - Paste the export URL and token, then select **Analyze CSV**. Check the delimiter and preview, choose the key column and column types, then select **Save and import**.
 - Add annotations and formulas to the right of the imported columns. Each data row needs a unique, stable key. The key stays text so leading zeroes survive.
-- Share the workbook to share the source settings. When entering a token in a configured workbook, each reader must paste the URL from the export application. The plugin sends the token only if that URL matches the workbook's export URL. The optional **Remember** setting stores the token only in that browser for the confirmed URL.
+- Share the workbook to share the source settings. When entering a token in a configured workbook, each reader must paste the URL from the export application. The plugin sends the token only if that URL matches the workbook's export URL.
+
+**Remember** saves the token in this browser’s `localStorage` for the workbook and export URL so the plugin can refresh on open. On a shared origin such as `https://onlyoffice.github.io`, other plugins running in the same storage partition may be able to read it. Different URL paths do not isolate storage. Leave **Remember** unchecked on shared origins and use a revocable, read-only token scoped to the export.
 
 The source must return UTF-8 `text/csv` and accept the token in the `Authorization: Bearer` header. The URL must use HTTPS and may not include credentials, query parameters, or a fragment.
 
@@ -77,7 +79,9 @@ In CSV Tracking, enter the export URL and token, select **Analyze CSV**, then ch
 
 ### CORS for cross-origin deployments
 
-If the plugin panel and the export use different schemes, hostnames, or ports, the export server must allow the panel's actual origin. The editor and the application can share an origin while a plugin loaded from another host still makes a cross-origin request. For a catalogue installation, check the CSV request's `Origin` header in the browser's network inspector before setting an allowlist.
+If the plugin panel and the export use different schemes, hostnames, or ports, the export server must allow the panel's actual origin.
+
+Check the CSV request’s `Origin` header in the browser’s Network tab. A Marketplace installation may load the panel from `https://onlyoffice.github.io` even when the editor and export share a domain. Allow the exact panel origin only on the export route. CORS cannot restrict access to a specific plugin path on that origin. Validate the token and export permissions on every `GET`.
 
 The export route must allow an unauthenticated `OPTIONS` preflight for the approved origin. For example, return `204 No Content` with these headers, substituting the actual panel origin for `<panel-origin>`.
 
@@ -90,7 +94,13 @@ Vary: Origin
 
 Include the matching `Access-Control-Allow-Origin` on the actual `GET` responses too, including `401`, so the plugin can report an expired or invalid token. Include `Vary: Origin` on those responses when the allowed origin is selected dynamically.
 
-Because the plugin omits cookies, `Access-Control-Allow-Origin: *` also works on both responses. Always list `Authorization` explicitly in `Access-Control-Allow-Headers`. A wildcard there does not cover it.
+List `Authorization` explicitly in `Access-Control-Allow-Headers`. A wildcard does not cover it.
+
+### Local Network Access
+
+If the browser reports “Permission was denied for this request to access the `local` address space”, check which IP address the export hostname resolves to on the user’s device, including over VPN. A public panel connecting to a private address may require [Local Network Access permission](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access) even when CORS is configured correctly.
+
+Check the browser’s site permissions and whether the embedding pages delegate local network access to the plugin iframe. If delegation is unavailable, consider serving the editor, panel and export from the same internal HTTPS origin. Test in the editor even when curl succeeds.
 
 ### Check cross-origin access with curl
 
@@ -116,6 +126,7 @@ Check the preflight headers above and look for `200 OK`, `Access-Control-Allow-O
 
 | Symptom | What to check |
 | --- | --- |
+| Browser denies access to the `local` address space | Check [Local Network Access](#local-network-access) permissions and iframe delegation. |
 | curl succeeds but the plugin cannot reach the export | Inspect OPTIONS and GET in the browser's Network tab. Verify the panel origin and explicit authorization header allowance. |
 | 401 or 403 | Check the token's expiry and the user's export permissions. |
 | Redirect or HTML login page | Configure the export route to authenticate the bearer token directly, without redirecting to SSO. |

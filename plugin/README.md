@@ -13,7 +13,9 @@ Refresh an authenticated CSV in ONLYOFFICE Spreadsheet Editor 9.1 or later. CSV 
 - `CSV_Tracking` holds the imported data and your annotations. Leave the key column intact.
 - `Configuration suivi CSV` stores the export URL, delimiter, key and column settings. Keep both sheet names and leave the configuration unchanged.
 
-Sharing the workbook shares its data and settings. The token stays out of the workbook. Each reader supplies their own token and confirms the URL from the source application. **Remember** saves the token in that browser for automatic refresh.
+Sharing the workbook shares its data and settings. The token stays out of the workbook. Each reader supplies their own token and confirms the URL from the source application.
+
+**Remember** saves the token in this browser’s `localStorage` for the workbook and export URL so the plugin can refresh on open. On a shared origin such as `https://onlyoffice.github.io`, other plugins running in the same storage partition may be able to read it. Different URL paths do not isolate storage. Leave **Remember** unchecked on shared origins and use a revocable, read-only token scoped to the export.
 
 ## CSV format
 
@@ -31,11 +33,15 @@ Use UTF-8 and a comma, semicolon or tab delimiter. Give each column a unique, no
 
 Serve a direct HTTPS URL without embedded credentials, query parameters, fragments or redirects. The plugin sends `GET` with `Authorization: Bearer <token>` and no cookies. Validate the token and return only records the user may see.
 
+### Marketplace and CORS
+
+Check the CSV request’s `Origin` header in the browser’s Network tab. A Marketplace installation may load the panel from `https://onlyoffice.github.io` even when the editor and export share a domain. Allow the exact panel origin only on the export route. CORS cannot restrict access to a specific plugin path on that origin. Validate the token and export permissions on every `GET`. Replace the example origin in both responses with the actual panel origin.
+
 For cross-origin requests, the browser first sends an unauthenticated `OPTIONS` preflight. Respond with these headers, for example:
 
 ```http
 HTTP/1.1 204 No Content
-Access-Control-Allow-Origin: *
+Access-Control-Allow-Origin: https://onlyoffice.github.io
 Access-Control-Allow-Methods: GET
 Access-Control-Allow-Headers: Authorization
 ```
@@ -44,12 +50,18 @@ Name `Authorization` explicitly. A wildcard in `Access-Control-Allow-Headers` do
 
 ```http
 HTTP/1.1 200 OK
-Access-Control-Allow-Origin: *
+Access-Control-Allow-Origin: https://onlyoffice.github.io
 Content-Type: text/csv; charset=utf-8
 Cache-Control: no-store
 ```
 
-You may restrict `Access-Control-Allow-Origin` to the actual plugin panel origin on both responses. Include the origin header on errors such as `401 Unauthorized` too.
+Include `Access-Control-Allow-Origin` on errors such as `401 Unauthorized` too. Add `Vary: Origin` when selecting the allowed origin dynamically.
+
+### Local Network Access
+
+If the browser reports “Permission was denied for this request to access the `local` address space”, check which IP address the export hostname resolves to on the user’s device, including over VPN. A public panel connecting to a private address may require [Local Network Access permission](https://developer.chrome.com/docs/modern-web-guidance/guides/security/local-network-access) even when CORS is configured correctly.
+
+Check the browser’s site permissions and whether the embedding pages delegate local network access to the plugin iframe. If delegation is unavailable, consider serving the editor, panel and export from the same internal HTTPS origin. Test in the editor even when curl succeeds.
 
 ## Resources
 
